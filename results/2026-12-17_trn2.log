@@ -1,0 +1,17 @@
+==============================================================================
+activation tables: device vs nki.simulate, both against correctly rounded float32
+versions: {"python": "3.12.3", "numpy": "2.5.5", "nki": "0.8.0+44686950052.g5b291982", "neuronx-cc": "2.29.16866.0+afdc7c06", "nrtpy": "2.36.8+bc66b3e0", "libnrt": "libnrt.so.2.36.8.0"}
+==============================================================================
+function    domain                  device max ULP  sim max ULP   worst device input -> device / exact
+reciprocal  2^-40 <= |x| <= 2^40               124            0   np.float32(-1.975516e+11) -> np.float32(-5.061915e-12) / np.float32(-5.0619686e-12)
+rsqrt       2^-64 <= x <= 2^64               21295            1   np.float32(5.1873386e+18) -> np.float32(4.384728e-10) / np.float32(4.3906387e-10)
+exp         -80 <= x <= 88.7                    22            2   np.float32(79.71147) -> np.float32(4.1519566e+34) / np.float32(4.151951e+34)
+sin         -pi <= x <= pi                       1            1   np.float32(-0.6601254) -> np.float32(-0.6132159) / np.float32(-0.61321586)
+arctan      0 <= x <= 1                          3            2   np.float32(0.06252792) -> np.float32(0.06244661) / np.float32(0.06244662)
+
+nki.simulate reports ~1 ULP for every function; the device's table error is not visible there.
+
+VERDICT: REPRODUCED -- device table error is far larger than nki.simulate shows
+2026-Dec-17 07:34:50.403151     8:8     ERROR   ENC:ncclFiniPlugin                          NCCL init error: Error opening libnccom.so, cannot use collective operations! Please set LD_LIBRARY_PATH to library location. Error: libnccom.so: cannot open shared object file: No such file or directory
+Please make sure to install correct version of aws-neuronx-collectives; for detailed installation instructions visit Neuron documentation
+
